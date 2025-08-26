@@ -1,0 +1,41 @@
+package com.user.servlet;
+
+import java.io.IOException;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import com.DAO.BookDAOimpl;
+import com.DB.DBConnect;
+
+@WebServlet("/delete_old_book")
+public class DeleteOldBook extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        try {
+            String email = req.getParameter("em");
+            int id = Integer.parseInt(req.getParameter("id"));
+            BookDAOimpl dao = new BookDAOimpl(DBConnect.getConn());
+
+            boolean isDeleted = dao.oldBookDelete(email, "Old", id);
+
+            if (isDeleted) {
+                session.setAttribute("succMsg", "Old Book Deleted Successfully");
+            } else {
+                session.setAttribute("failedMsg", "Something went wrong on the server.");
+            }
+
+            // Only one sendRedirect call for success or failure
+            resp.sendRedirect("old_book.jsp");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            session.setAttribute("failedMsg", "An error occurred during deletion.");
+            resp.sendRedirect("old_book.jsp");
+        }
+    }
+}
